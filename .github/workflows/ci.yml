@@ -1,16 +1,41 @@
 ---
 name: CI
 on:
-  - push
-  - pull_request
+  push:
+    # A push of documentation alone starts no run: Molecule reads no Markdown.
+    # Instruction Markdown stays in. No branches key: a tag push must still
+    # reach the release job, and GitHub does not apply paths to tag pushes.
+    paths:
+      - "**"
+      - "!**.md"
+      - "!docs/**"
+      - "**/CLAUDE.md"
+      - "**/AGENTS.md"
+  pull_request:
+
+# A tag run publishes to Galaxy, so only a superseded pull request run is cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  actions-qa-ci:
+    name: actions-qa-ci
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the workflows with actions-qa-ci
+        uses: LongTermSupport/actions-qa-ci@c692fb40e93f3ad63d59adf78a86d1a1d0111449  # v0.1.1
+
   test:
     name: Test
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
         with:
           path: "${{ github.repository }}"
 
