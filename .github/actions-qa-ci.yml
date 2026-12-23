@@ -1,0 +1,16 @@
+---
+version: 1
+
+exceptions:
+  - id: actionsqaci.arm64Runner
+    path: .github/workflows/ci.yml
+    job: test
+    hazard: "The role is tested on amd64 only, so a fault that shows only on arm64 is not caught here"
+    scope: "Only the test job, whose image robertdebock/github-action-molecule:2.1.0 is published for amd64 alone"
+    decision: https://github.com/LongTermSupport/template-ansible-role/pull/1
+  - id: actionsqaci.arm64Runner
+    path: .github/workflows/ci.yml
+    job: release
+    hazard: "The release job runs on amd64 only, so the Galaxy publish step is never run on arm64"
+    scope: "Only the release job, which asks Ansible Galaxy to import the role and builds and tests nothing"
+    decision: https://github.com/LongTermSupport/template-ansible-role/pull/1
